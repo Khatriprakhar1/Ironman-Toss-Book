@@ -1,0 +1,31 @@
+from getpass import getpass
+password=getpass('Local test admin password: ')
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+ b=p.chromium.launch()
+ page=b.new_page(viewport={'width':1917,'height':927})
+ page.on('pageerror',lambda e:print('ERROR',e))
+ page.set_default_timeout(5000)
+ page.goto('http://127.0.0.1:3000')
+ page.get_by_text('Sign in with Demo ID').wait_for()
+ def snap(k):
+  page.wait_for_timeout(300)
+  page.screenshot(path='check-'+k+'.png')
+  assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+ snap('login')
+ page.get_by_text('Sign in with Demo ID').click()
+ btn=page.get_by_text('BET ON TOSS')
+ btn.wait_for();snap('home');btn.scroll_into_view_if_needed();snap('card');btn.click();snap('modal')
+ page.get_by_role('button',name='Close',exact=True).click()
+ for k in ['Bets','Passbook','Profile']:
+  page.get_by_role('link',name=k,exact=True).click();snap(k)
+ page.set_viewport_size({'width':390,'height':844})
+ page.get_by_role('link',name='Home',exact=True).click();snap('mobile')
+ btn.click();page.get_by_role('button',name='DOLPHIN',exact=True).click();page.get_by_role('button',name='MAX',exact=True).click();page.get_by_text('CONFIRM BET',exact=False).click();page.wait_for_timeout(400)
+ page.reload();btn.wait_for()
+ page.get_by_role('link',name='Bets',exact=True).click();page.get_by_text('Awaiting the toss result.').wait_for()
+ page.goto('http://127.0.0.1:3000/profile');page.get_by_text('Logout').click()
+ page.get_by_text('Admin login').click()
+ page.fill('#username','admin');page.fill('#password',password);page.get_by_text('Login to Account').click()
+ page.get_by_text('Registered users').wait_for();snap('admin')
+ print('Browser smoke passed')
