@@ -5,7 +5,7 @@ export const defaults = {
   logo: "/logo.png",
   loginLogo: "/login.png",
   favicon: "/login.png",
-  telegramUrl: "",
+  telegramUrl: "https://t.me/toss_betss",
   whatsappUrl: "",
   supportUrl: "",
   forgotAccessUrl: "",
